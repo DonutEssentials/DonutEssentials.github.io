@@ -1,117 +1,161 @@
 /* =====================  EDIT THESE  ===================== */
-const GITHUB_REPO = "DonutEssentials/DonutEssentials"; // "owner/repository" that holds your Releases
-const DISCORD_URL = "";                                // paste your invite link, or leave empty to hide the button
-const BUY_URL     = "";                                // optional checkout link. Leave empty to send buyers to your Discord (DISCORD_URL)
-const PRICE_TEXT  = "";                                // e.g. "5M in-game or 10 USDT". Empty = "Pricing to be announced"
-/* Macros shown on the Home and Macros pages. Leave the list empty and the page says "No macros yet".
-   Add one like:  { name: "Sigma Macro", description: "What it does.", price: "5M in-game or 10 USDT", status: "available" }
-   status: "available" or "soon" */
-const MACROS = [];
+const DISCORD_URL = "";   // your Discord invite link. Every Download / Buy / Support button uses it.
+                          // Leave empty and those buttons show "Discord link pending" instead of a broken link.
 
-/* Shown on the Downloads page while there is no GitHub release yet (or GitHub can't be reached). */
-const FALLBACK_DOWNLOADS = [
-    { name: "DonutEssentials app for Windows", description: "The all-in-one app. Add your accounts and run the macros you own.", pending: true }
+/* The free dashboard app. Fill these in when it is released; empty fields show "Pending". */
+const APP = {
+    name: "DonutEssentials dashboard",
+    description: "The free dashboard. Add your Minecraft accounts and run the macros you own.",
+    version: "",        // e.g. "1.0.0"
+    released: "",       // e.g. "2026-12-01"
+    size: "",           // e.g. "48 MB"
+    notes: [],          // changelog lines for this version, e.g. ["First release"]
+    previous: []        // older versions, newest first: [{ version: "0.9.0", released: "2026-11-20", notes: ["..."] }]
+};
+
+/* Macros. status: "available" | "development" | "soon" | "updating".
+   Leave any field empty ("" or []) and the card shows "To be announced". Nothing is invented for you. */
+const MACROS = [
+    { name: "Skeleton Farm", icon: "icon-skeleton.svg", status: "soon",
+      description: "Automated skeleton farming macro.", edition: "", version: "", features: [], price: "" },
+    { name: "Base Hunter", icon: "icon-base.svg", status: "soon",
+      description: "A macro for automated exploration and base discovery.", edition: "", version: "", features: [], price: "" }
 ];
 /* ======================================================== */
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
+const STATUS = { available: "Available", development: "In development", soon: "Coming soon", updating: "Updating" };
+const TBA = "To be announced";
 
-function fmtSize(bytes) {
-    if (!bytes) return "";
-    const mb = bytes / (1024 * 1024);
-    return mb >= 1 ? mb.toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1024)) + " KB";
-}
-function fmtDate(iso) {
-    try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
-    catch { return ""; }
-}
-function kindOf(name) {
-    const n = name.toLowerCase();
-    if (n.endsWith(".exe")) return "Windows app. Double-click to run.";
-    if (n.endsWith(".msi")) return "Windows installer.";
-    if (n.endsWith(".zip")) return "Zip file. Extract it, then follow the included instructions.";
-    return "Download";
-}
-function row(title, desc, size, href) {
-    const action = href
-        ? `<a class="btn btn-gold btn-small" href="${esc(href)}" download>Download</a>`
-        : `<span class="btn btn-small btn-pending" role="img" aria-label="Download pending, not available yet">Pending</span>`;
-    return `<li class="dl-item">
-        <div><h3>${esc(title)}</h3><p>${esc(desc)}${size ? " " + esc(size) : ""}</p></div>
-        ${action}
-    </li>`;
-}
-
-/* ---------- macros (home + macros page) ---------- */
-function renderMacros() {
-    document.querySelectorAll("[data-macros]").forEach((box) => {
-        if (!MACROS.length) {
-            box.innerHTML = `<div class="empty-state">
-                <img src="skull.svg" alt="" width="112" height="112">
-                <h3>No macros yet</h3>
-                <p>New macros show up here as soon as they&rsquo;re ready.</p>
-            </div>`;
-            return;
-        }
-        box.innerHTML = `<ul class="macro-list">` + MACROS.map((m) => `<li class="macro-item">
-            <div><h3>${esc(m.name)}</h3><p>${esc(m.description || "")}${m.price ? ` <span class="price">${esc(m.price)}</span>` : ""}</p></div>
-            ${m.status === "soon" ? `<span class="btn btn-small btn-pending" role="img" aria-label="Coming soon">Soon</span>` : `<a class="btn btn-gold btn-small" href="access.html">Get access</a>`}
-        </li>`).join("") + `</ul>`;
+/* ---------- Discord buttons: link when set, honest "pending" when not ---------- */
+function setupDiscord() {
+    document.querySelectorAll("[data-discord]").forEach((el) => {
+        if (el.dataset.done) return; el.dataset.done = "1";        // safe to call more than once
+        // data-discord="hide": hidden until a link exists. Otherwise it becomes a disabled "pending" button.
+        if (DISCORD_URL) { el.href = DISCORD_URL; el.target = "_blank"; el.rel = "noopener"; el.hidden = false; return; }
+        if (el.dataset.discord === "hide") { el.hidden = true; return; }
+        el.removeAttribute("href"); el.setAttribute("aria-disabled", "true"); el.classList.add("btn-pending");
+        el.dataset.label = el.textContent; el.textContent = "Discord link pending";
+        el.addEventListener("click", (e) => e.preventDefault());
     });
 }
 
-/* ---------- downloads page ---------- */
-function showRelease(rel) {
-    const assets = (rel.assets || []).filter((a) => !/\.(sha256|sha512|blockmap|yml)$/i.test(a.name));
-    if (!assets.length) return showPending("", true);
-    $("dlHead").innerHTML = `<span class="state"><span class="badge">Latest</span>${esc(rel.name || rel.tag_name)}</span>
-        <span class="meta">Published ${esc(fmtDate(rel.published_at))}${rel.html_url ? ` &ndash; <a href="${esc(rel.html_url)}">release notes on GitHub</a>` : ""}</span>`;
-    $("dlList").innerHTML = assets.map((a) => row(a.name, kindOf(a.name), fmtSize(a.size), a.browser_download_url)).join("");
-    $("dlNote").hidden = true;
+/* ---------- macro cards (Home = featured, Macros page = all) ---------- */
+function macroCard(m) {
+    const facts = [
+        ["Edition", m.edition || TBA],
+        ["Version", m.version || TBA],
+        ["Access", "Paid macro. Needs a license key"]
+    ].map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const feats = (m.features && m.features.length)
+        ? `<ul class="mc-features">${m.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>`
+        : `<p class="mc-note">Feature list to be announced.</p>`;
+    const action = m.status === "available"
+        ? `<a class="btn btn-gold btn-small" data-discord href="#">Buy on Discord</a>`
+        : `<span class="btn btn-small btn-pending" role="img" aria-label="${esc(STATUS[m.status] || "Not available")}, not available yet">Not available yet</span>`;
+    return `<article class="sticker card macro-card">
+        <div class="mc-top">
+            <img class="mc-icon" src="${esc(m.icon || "skull.svg")}" alt="" width="64" height="64">
+            <div><h3>${esc(m.name)}</h3><span class="status st-${esc(m.status)}">${esc(STATUS[m.status] || "Coming soon")}</span></div>
+        </div>
+        <p class="mc-desc">${esc(m.description || "")}</p>
+        <dl class="mc-facts">${facts}</dl>
+        ${feats}
+        <div class="mc-action">${m.price ? `<strong class="mc-price">${esc(m.price)}</strong>` : `<span class="mc-price tba">Price ${TBA.toLowerCase()}</span>`}${action}</div>
+    </article>`;
 }
-function showPending(reason, noRelease) {
-    $("dlHead").innerHTML = `<span class="state"><span class="badge pending">Pending</span>Downloads are on the way</span>`;
-    $("dlList").innerHTML = FALLBACK_DOWNLOADS.length
-        ? FALLBACK_DOWNLOADS.map((d) => row(d.name, d.description, "", d.pending ? "" : d.file)).join("")
-        : `<li class="dl-empty">No downloads yet. Check back soon.</li>`;
-    $("dlNote").hidden = false;
-    $("dlNote").textContent = noRelease
-        ? "These turn into real download buttons automatically as soon as the first release is published."
-        : reason + " Showing the saved list instead.";
-}
-async function loadRelease() {
-    const KEY = "de_latest_release";
-    try {                                              // reuse a recent answer so we don't hit GitHub's rate limit
-        const c = JSON.parse(localStorage.getItem(KEY) || "null");
-        if (c && Date.now() - c.t < 10 * 60 * 1000) return showRelease(c.data);
-    } catch { /* storage may be blocked */ }
-    try {
-        const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
-        if (res.status === 404) return showPending("", true);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), data })); } catch { /* ignore */ }
-        showRelease(data);
-    } catch {
-        showPending("Couldn't check GitHub for the newest version.");
-    }
-}
-
-/* ---------- access page ---------- */
-function setupAccess() {
-    const btn = $("buyButton"), price = $("priceText");
-    if (!btn) return;
-    if (PRICE_TEXT) price.textContent = PRICE_TEXT;
-    const href = BUY_URL || DISCORD_URL;                 // no card checkout: by default people pay through a Discord ticket
-    if (href) {
-        btn.href = href; btn.textContent = BUY_URL ? "Get access" : "Pay on Discord";
-        btn.classList.remove("btn-pending"); btn.removeAttribute("aria-disabled"); btn.target = "_blank"; btn.rel = "noopener";
-    }
+function renderMacros() {
+    document.querySelectorAll("[data-macros]").forEach((box) => {
+        const featured = box.dataset.macros === "featured";
+        const released = MACROS.filter((m) => m.status === "available").length;
+        const list = featured ? MACROS.slice(0, 2) : MACROS;
+        let html = "";
+        if (!featured && !released) {
+            html += `<div class="sticker empty-state">
+                <img src="skull.svg" alt="" width="128" height="128">
+                <h3>No macros yet</h3>
+                <p>Nothing is released right now. The macros below are planned, and none of them can be bought yet.</p>
+            </div>`;
+        }
+        if (list.length) html += `<div class="macro-grid">${list.map(macroCard).join("")}</div>`;
+        if (featured && !released) html += `<p class="mc-foot">None of these are released yet.</p>`;
+        box.innerHTML = html;
+    });
+    setupDiscord();
 }
 
-/* ---------- every page ---------- */
-document.querySelectorAll(".discord").forEach((d) => { if (DISCORD_URL) { d.href = DISCORD_URL; d.hidden = false; } });
-if ($("dlList")) loadRelease();
-setupAccess();
+/* ---------- downloads page: free dashboard release center ---------- */
+function fmtDate(iso) {
+    const d = new Date(iso + "T12:00:00");
+    return isNaN(d) ? iso : d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+}
+function notesHtml(notes) {
+    return notes && notes.length ? `<ul class="notes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="mc-note">No notes for this version.</p>`;
+}
+function renderRelease() {
+    const box = $("release");
+    if (!box) return;
+    const ready = !!APP.version;
+    const facts = [["Version", APP.version || "Pending"], ["Released", APP.released ? fmtDate(APP.released) : "Pending"], ["File size", APP.size || "Pending"]]
+        .map(([k, v]) => `<div><span>${k}</span><strong>${esc(v)}</strong></div>`).join("");
+    box.innerHTML = `<div class="rel-top">
+            <div>
+                <h3>${esc(APP.name)}</h3>
+                <p>${esc(APP.description)}</p>
+                <span class="status ${ready ? "st-available" : "st-soon"}">${ready ? "Free" : "Free, release pending"}</span>
+            </div>
+            <a class="btn btn-gold dl-btn" data-discord href="#" data-pending-text="Download on Discord">Download on Discord</a>
+        </div>
+        <div class="rel-facts">${facts}</div>
+        <p class="dl-note">Downloads are shared in our Discord, so you can ask for help the moment something goes wrong. ${ready ? "" : "The first release isn&rsquo;t published yet."}</p>`;
+    const log = $("changelog");
+    if (log) log.innerHTML = ready ? notesHtml(APP.notes) : `<p class="mc-note">The changelog appears here once the first version is released.</p>`;
+    const prev = $("previous");
+    if (prev) prev.innerHTML = APP.previous && APP.previous.length
+        ? APP.previous.map((p) => `<li><div><h4>Version ${esc(p.version)}</h4><span>${p.released ? esc(fmtDate(p.released)) : ""}</span></div>${notesHtml(p.notes)}</li>`).join("")
+        : `<li class="empty-line">No previous versions yet.</li>`;
+}
+
+/* ---------- small interactions ---------- */
+function setupFeedback() {
+    document.addEventListener("click", (e) => {
+        const b = e.target.closest("a.dl-btn[href]:not([aria-disabled])");
+        if (!b || b.dataset.busy) return;
+        const old = b.textContent; b.dataset.busy = "1"; b.textContent = "Opening Discord…";
+        setTimeout(() => { b.textContent = old; delete b.dataset.busy; }, 2500);
+    });
+}
+function setupReveal() {
+    const els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach((e) => e.classList.add("in")); return; }
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((e) => io.observe(e));
+    setTimeout(() => els.forEach((e) => e.classList.add("in")), 2500);   // never leave content hidden
+}
+
+/* ---------- logo floats toward the mouse ---------- */
+function setupFloat() {
+    const art = document.querySelector(".hero-art");
+    if (!art || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, running = false;
+    const step = () => {
+        x += (tx - x) * 0.07; y += (ty - y) * 0.07;           // eased, so it drifts instead of snapping
+        art.style.transform = `translate3d(${(x * 26).toFixed(1)}px, ${(y * 20).toFixed(1)}px, 0) rotate(${(x * 5).toFixed(2)}deg)`;
+        if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) requestAnimationFrame(step); else running = false;
+    };
+    const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+    addEventListener("pointermove", (e) => {
+        tx = Math.max(-1, Math.min(1, (e.clientX - innerWidth / 2) / (innerWidth / 2)));
+        ty = Math.max(-1, Math.min(1, (e.clientY - innerHeight / 2) / (innerHeight / 2)));
+        go();
+    }, { passive: true });
+    document.addEventListener("mouseleave", () => { tx = 0; ty = 0; go(); });
+}
+
 renderMacros();
+renderRelease();
+setupFloat();
+setupDiscord();
+setupFeedback();
+setupReveal();

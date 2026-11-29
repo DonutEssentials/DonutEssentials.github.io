@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DonutEssentials</title>
-<meta name="description" content="Minecraft macros, bots and tools made for the community.">
+<meta name="description" content="A free dashboard and paid macros for Minecraft, made by the community.">
 <meta name="theme-color" content="#0a1230">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="DonutEssentials">
-<meta property="og:description" content="Minecraft macros, bots and tools made for the community.">
+<meta property="og:description" content="A free dashboard and paid macros for Minecraft, made by the community.">
 <meta property="og:url" content="https://donutessentials.github.io/">
 <meta property="og:image" content="https://donutessentials.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.className += ' js';</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,11 +29,12 @@
             <span>Donut<em>Essentials</em></span>
         </a>
         <nav aria-label="Main">
+            <a href="index.html" aria-current="page">Home</a>
             <a href="downloads.html">Downloads</a>
             <a href="macros.html">Macros</a>
             <a href="guide.html">Guide</a>
             <a href="access.html">Get access</a>
-            <a class="discord" href="#" hidden>Discord</a>
+            <a class="discord" data-discord="hide" href="#" hidden>Discord</a>
         </nav>
     </header>
     <main id="main">
@@ -40,10 +42,10 @@
         <div class="hero">
             <div>
                 <h1>Minecraft macros and bots<span class="line2">ready to run.</span></h1>
-                <p class="lead">Install the app, add your Minecraft account and press start. Everything here is made by and for the community.</p>
+                <p class="lead">A free dashboard for your Minecraft accounts, and macros you can add one at a time. Made by and for the community.</p>
                 <div class="cta-row">
-                    <a class="btn btn-gold" href="access.html">Get access</a>
-                    <a class="btn btn-blue" href="downloads.html">Downloads</a>
+                    <a class="btn btn-gold" href="downloads.html">Downloads</a>
+                    <a class="btn btn-blue" data-discord href="#">Join our Discord</a>
                 </div>
             </div>
             <div class="hero-art">
@@ -51,20 +53,49 @@
             </div>
         </div>
 
-        <section aria-labelledby="what-title">
-            <h2 id="what-title">Macros</h2>
-            <p class="section-sub">Pick the macros you want. Each one is added to the app when you own it.</p>
-            <div class="sticker" data-macros aria-live="polite"></div>
+        <section aria-labelledby="offer-title" class="reveal">
+            <h2 id="offer-title">What DonutEssentials offers</h2>
+            <p class="section-sub">One place to run everything, and you only pay for what you use.</p>
+            <div class="offers">
+                <div><h3>A free dashboard</h3><p>Add your Minecraft accounts and manage them from one window. The dashboard costs nothing.</p></div>
+                <div><h3>Macros, one at a time</h3><p>Each macro is paid separately. When you own one, it shows up in the dashboard under Available macros.</p></div>
+                <div><h3>Your login stays with you</h3><p>Sign-in goes through Microsoft and is saved on your own PC. We never see your password.</p></div>
+            </div>
         </section>
 
-        <section aria-label="Get started">
+        <section aria-labelledby="feat-title" class="reveal">
+            <h2 id="feat-title">Macros</h2>
+            <p class="section-sub">What&rsquo;s planned. <a href="macros.html">See the full list</a>.</p>
+            <div data-macros="featured"></div>
+        </section>
+
+        <section aria-labelledby="start-title" class="reveal">
+            <h2 id="start-title">Get started in three steps</h2>
+            <p class="section-sub">No coding, no command window.</p>
+            <ol class="steps">
+                <li class="sticker card reveal">
+                    <h3>Download the dashboard</h3>
+                    <p>Open our Discord and download the latest dashboard. The <a href="downloads.html">Downloads</a> page has the button.</p>
+                </li>
+                <li class="sticker card reveal">
+                    <h3>Install and launch it</h3>
+                    <p>Run the file. If Windows SmartScreen shows a warning, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+                </li>
+                <li class="sticker card reveal">
+                    <h3>Connect your account and set up your macros</h3>
+                    <p>Sign in with Microsoft and add your Minecraft account. Paid macros unlock when you enter your license key.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section aria-label="Get started" class="reveal">
             <div class="sticker band">
                 <div>
                     <h2>Ready to start?</h2>
-                    <p>See how access works, then grab the app and follow the three-step guide.</p>
+                    <p>The dashboard is free. Download it from our Discord, and ask there when you want a macro.</p>
                 </div>
                 <div class="cta-row">
-                    <a class="btn btn-gold" href="access.html">Get access</a>
+                    <a class="btn btn-gold dl-btn" data-discord href="#">Download on Discord</a>
                     <a class="btn btn-blue" href="guide.html">Read the guide</a>
                 </div>
             </div>
@@ -73,11 +104,21 @@
 </div>
 <footer>
     <div class="wrap">
-        <div class="brand-line">
-            <img src="logo.png" alt="" width="40" height="40">
-            <strong>&copy; 2026 DonutEssentials</strong>
+        <div>
+            <div class="brand-line">
+                <img src="logo.png" alt="" width="40" height="40">
+                <strong>&copy; 2026 DonutEssentials</strong>
+            </div>
+            <nav class="foot-nav" aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="downloads.html">Downloads</a>
+                <a href="macros.html">Macros</a>
+                <a href="guide.html">Guide</a>
+                <a href="access.html">Get access</a>
+                <a data-discord="hide" href="#" hidden>Discord</a>
+            </nav>
         </div>
-        <p>Not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
+        <p>DonutEssentials is an independent community project. It is not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
     </div>
 </footer>
 <script src="site.js"></script>

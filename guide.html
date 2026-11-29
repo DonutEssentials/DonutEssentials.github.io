@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guide - DonutEssentials</title>
-<meta name="description" content="How to install DonutEssentials, what to know first, and answers to common questions.">
+<meta name="description" content="Install the DonutEssentials dashboard, fix common problems, and learn how your data is handled.">
 <meta name="theme-color" content="#0a1230">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Guide - DonutEssentials">
-<meta property="og:description" content="How to install DonutEssentials, what to know first, and answers to common questions.">
+<meta property="og:description" content="Install the DonutEssentials dashboard, fix common problems, and learn how your data is handled.">
 <meta property="og:url" content="https://donutessentials.github.io/guide.html">
 <meta property="og:image" content="https://donutessentials.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.className += ' js';</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,89 +29,108 @@
             <span>Donut<em>Essentials</em></span>
         </a>
         <nav aria-label="Main">
+            <a href="index.html">Home</a>
             <a href="downloads.html">Downloads</a>
             <a href="macros.html">Macros</a>
             <a href="guide.html" aria-current="page">Guide</a>
             <a href="access.html">Get access</a>
-            <a class="discord" href="#" hidden>Discord</a>
+            <a class="discord" data-discord="hide" href="#" hidden>Discord</a>
         </nav>
     </header>
     <main id="main">
 
         <div class="page-head">
             <h1>Guide</h1>
-            <p class="lead">Install in three steps, then a few things worth knowing.</p>
+            <p class="lead">Install in three steps, then answers to the most common problems.</p>
         </div>
 
-        <section id="install" aria-labelledby="in-title">
+        <section id="install" aria-labelledby="in-title" class="reveal">
             <h2 id="in-title">Install in three steps</h2>
-            <p class="section-sub">No coding, no command window.</p>
             <ol class="steps">
-                <li class="sticker">
-                    <h3>Download the app</h3>
-                    <p>Go to <a href="downloads.html">Downloads</a> and save the file somewhere easy to find, like your Desktop.</p>
+                <li class="sticker card reveal">
+                    <h3>Download the dashboard</h3>
+                    <p>Open our Discord and download the latest dashboard. The <a href="downloads.html">Downloads</a> page has the button.</p>
                 </li>
-                <li class="sticker">
-                    <h3>Open it</h3>
-                    <p>Double-click the file. If Windows SmartScreen shows a warning, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+                <li class="sticker card reveal">
+                    <h3>Install and launch it</h3>
+                    <p>Run the file. If Windows SmartScreen shows a warning, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
                 </li>
-                <li class="sticker">
-                    <h3>Enter your key and add your account</h3>
-                    <p>Paste your license key, sign in with Microsoft when asked, pick a tool and press start.</p>
+                <li class="sticker card reveal">
+                    <h3>Connect your account and set up your macros</h3>
+                    <p>Sign in with Microsoft and add your Minecraft account. Paid macros unlock when you enter your license key.</p>
                 </li>
             </ol>
+            <p class="lead-note">Screenshots of the dashboard will be added here once it is released.</p>
         </section>
 
-        <section id="safety" aria-labelledby="sf-title">
-            <h2 id="sf-title">Before you use it</h2>
-            <p class="section-sub">Short, honest answers to the two things people worry about most.</p>
-            <div class="safety">
-                <div class="sticker">
-                    <h3>Your account stays with you</h3>
-                    <p>Signing in is handled by Microsoft, and the login is saved on your own computer. We never receive your Microsoft password or sign-in. Only your license key is checked online.</p>
-                    <p>Only download files from this site or from our GitHub releases.</p>
-                </div>
-                <div class="sticker warn">
-                    <h3>Servers have their own rules</h3>
-                    <p>Many Minecraft servers don&rsquo;t allow automation, and an account can be punished or banned for it. You use these tools at your own risk, so read the rules of the server you play on first.</p>
-                </div>
+        <section id="help" aria-labelledby="tb-title" class="reveal">
+            <h2 id="tb-title">Troubleshooting</h2>
+            <div class="faq">
+                <details>
+                    <summary>Windows says it protected my PC</summary>
+                    <p>Windows SmartScreen warns about apps it hasn&rsquo;t seen many people use. If you downloaded the file from our Discord, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+                </details>
+                <details>
+                    <summary>My antivirus blocks the dashboard</summary>
+                    <p>Some antivirus tools block unfamiliar apps. Only download from our Discord. If you trust the file, add an exception for it in your antivirus.</p>
+                </details>
+                <details>
+                    <summary>It says &ldquo;No key entered&rdquo; or &ldquo;Not a valid key&rdquo;</summary>
+                    <p>&ldquo;No key entered&rdquo; means the key box was empty. For &ldquo;Not a valid key&rdquo;, check that you pasted the whole key with no spaces. If it still fails, open a ticket in our Discord with your Minecraft name.</p>
+                </details>
+                <details>
+                    <summary>My key expired</summary>
+                    <p>Access lasts for the time you paid for. Open a ticket in our Discord to renew.</p>
+                </details>
+                <details>
+                    <summary>It can&rsquo;t reach the license server</summary>
+                    <p>Check your internet connection, and turn off any VPN or firewall rule that may be blocking the dashboard. Then try again.</p>
+                </details>
+                <details>
+                    <summary>A macro I bought isn&rsquo;t in my list</summary>
+                    <p>Close and reopen the dashboard, then enter your key again. If it still isn&rsquo;t there, open a ticket in our Discord.</p>
+                </details>
+            </div>
+            <div class="sticker support" style="margin-top:34px">
+                <div><h3>Still stuck?</h3><p>Ask in our Discord. Tell us your Minecraft name and what the dashboard says.</p></div>
+                <a class="btn btn-gold" data-discord href="#">Get support on Discord</a>
             </div>
         </section>
 
-        <section id="faq" aria-labelledby="fq-title">
-            <h2 id="fq-title">Questions</h2>
-            <div class="faq">
-                <details>
-                    <summary>What do I need to run it?</summary>
-                    <p>A Windows PC, a Minecraft account you can sign in to with Microsoft, and a license key.</p>
-                </details>
-                <details>
-                    <summary>Windows says it protected my PC. Is that normal?</summary>
-                    <p>Windows SmartScreen warns about apps it hasn&rsquo;t seen many people use. If you downloaded the file from this site, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-                </details>
-                <details>
-                    <summary>Does it work on Mac or Linux?</summary>
-                    <p>Not yet. The downloads on this site are for Windows.</p>
-                </details>
-                <details>
-                    <summary>Where do I find older or newer versions?</summary>
-                    <p>The <a href="downloads.html">Downloads</a> page lists the newest release. The release notes link next to it on GitHub has every version.</p>
-                </details>
-                <details>
-                    <summary>Can I use more than one account?</summary>
-                    <p>Each tool lists the accounts it can use. Check the description next to the download.</p>
-                </details>
+        <section id="trust" aria-labelledby="tr-title" class="reveal">
+            <h2 id="tr-title">Your data and trust</h2>
+            <div class="safety">
+                <div class="sticker prose">
+                    <h3>Sign-in and data</h3>
+                    <p>Signing in is handled by Microsoft. Your login is saved on your own computer. We never receive your Microsoft password.</p>
+                    <p>To check a license, we receive your license key. We keep a record that links the key to your Discord account, so we can find your purchase when you ask for help.</p>
+                </div>
+                <div class="sticker warn prose">
+                    <h3>Servers have their own rules</h3>
+                    <p>Many Minecraft servers don&rsquo;t allow automation, and an account can be punished or banned for it. You use these tools at your own risk, so read the rules of the server you play on first.</p>
+                    <p>DonutEssentials is an independent community project. It is not affiliated with Mojang, Microsoft or any Minecraft server.</p>
+                </div>
             </div>
         </section>
     </main>
 </div>
 <footer>
     <div class="wrap">
-        <div class="brand-line">
-            <img src="logo.png" alt="" width="40" height="40">
-            <strong>&copy; 2026 DonutEssentials</strong>
+        <div>
+            <div class="brand-line">
+                <img src="logo.png" alt="" width="40" height="40">
+                <strong>&copy; 2026 DonutEssentials</strong>
+            </div>
+            <nav class="foot-nav" aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="downloads.html">Downloads</a>
+                <a href="macros.html">Macros</a>
+                <a href="guide.html">Guide</a>
+                <a href="access.html">Get access</a>
+                <a data-discord="hide" href="#" hidden>Discord</a>
+            </nav>
         </div>
-        <p>Not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
+        <p>DonutEssentials is an independent community project. It is not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
     </div>
 </footer>
 <script src="site.js"></script>

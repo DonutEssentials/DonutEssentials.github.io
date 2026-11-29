@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Downloads - DonutEssentials</title>
-<meta name="description" content="Download the DonutEssentials app and tools.">
+<meta name="description" content="Download the free DonutEssentials dashboard.">
 <meta name="theme-color" content="#0a1230">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Downloads - DonutEssentials">
-<meta property="og:description" content="Download the DonutEssentials app and tools.">
+<meta property="og:description" content="Download the free DonutEssentials dashboard.">
 <meta property="og:url" content="https://donutessentials.github.io/downloads.html">
 <meta property="og:image" content="https://donutessentials.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
+<script>document.documentElement.className += ' js';</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,40 +29,78 @@
             <span>Donut<em>Essentials</em></span>
         </a>
         <nav aria-label="Main">
+            <a href="index.html">Home</a>
             <a href="downloads.html" aria-current="page">Downloads</a>
             <a href="macros.html">Macros</a>
             <a href="guide.html">Guide</a>
             <a href="access.html">Get access</a>
-            <a class="discord" href="#" hidden>Discord</a>
+            <a class="discord" data-discord="hide" href="#" hidden>Discord</a>
         </nav>
     </header>
     <main id="main">
 
         <div class="page-head">
             <h1>Downloads</h1>
-            <p class="lead">The newest version is always listed first. Pick a file and run it.</p>
+            <p class="lead">The dashboard is free. Downloads and purchases both happen in our Discord.</p>
         </div>
-        <section aria-label="Files">
+
+        <section aria-label="Latest release">
             <div class="notice">
                 <span class="dot" aria-hidden="true"></span>
-                <p><strong>You need a license key to use the app.</strong> Downloading is open to everyone, but the app asks for your key when it starts. <a href="access.html">See how to get access</a>.</p>
+                <p><strong>The dashboard is free. Macros are paid.</strong> Macros need a license key, which you get from our Discord. See the <a href="macros.html">macro list</a>.</p>
             </div>
-            <div class="sticker">
-                <div class="dl-head" id="dlHead"><span class="state">Loading downloads&hellip;</span></div>
-                <ul class="dl-list" id="dlList" aria-live="polite"></ul>
-                <div class="dl-note" id="dlNote" hidden></div>
-            </div>
-            <p class="section-sub" style="margin-top:28px">Need help installing? Follow the <a href="guide.html">three-step guide</a>.</p>
+            <div class="sticker release" id="release"><noscript>This page needs JavaScript to show the release details. You can still get everything from our Discord.</noscript></div>
+        </section>
+
+        <section aria-labelledby="inst-title" class="reveal">
+            <h2 id="inst-title">Install</h2>
+            <p class="section-sub">Three steps. The <a href="guide.html">guide</a> has more detail and troubleshooting.</p>
+            <ol class="steps">
+                <li class="sticker card reveal">
+                    <h3>Download the dashboard</h3>
+                    <p>Click <strong>Download on Discord</strong> above and get the latest version there.</p>
+                </li>
+                <li class="sticker card reveal">
+                    <h3>Install and launch it</h3>
+                    <p>Run the file. If Windows SmartScreen shows a warning, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+                </li>
+                <li class="sticker card reveal">
+                    <h3>Connect your account and set up your macros</h3>
+                    <p>Sign in with Microsoft and add your Minecraft account. Paid macros unlock when you enter your license key.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section aria-labelledby="cl-title" class="reveal">
+            <h2 id="cl-title">Changelog</h2>
+            <p class="section-sub">What changed in the newest version.</p>
+            <div class="sticker panel" id="changelog"></div>
+        </section>
+
+        <section aria-labelledby="pv-title" class="reveal">
+            <h2 id="pv-title">Previous versions</h2>
+            <p class="section-sub">Older releases, newest first. Ask in Discord if you need one.</p>
+            <div class="sticker panel"><ul class="prev-list" id="previous"></ul></div>
         </section>
     </main>
 </div>
 <footer>
     <div class="wrap">
-        <div class="brand-line">
-            <img src="logo.png" alt="" width="40" height="40">
-            <strong>&copy; 2026 DonutEssentials</strong>
+        <div>
+            <div class="brand-line">
+                <img src="logo.png" alt="" width="40" height="40">
+                <strong>&copy; 2026 DonutEssentials</strong>
+            </div>
+            <nav class="foot-nav" aria-label="Footer">
+                <a href="index.html">Home</a>
+                <a href="downloads.html">Downloads</a>
+                <a href="macros.html">Macros</a>
+                <a href="guide.html">Guide</a>
+                <a href="access.html">Get access</a>
+                <a data-discord="hide" href="#" hidden>Discord</a>
+            </nav>
         </div>
-        <p>Not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
+        <p>DonutEssentials is an independent community project. It is not affiliated with Mojang, Microsoft or any Minecraft server. Minecraft is a trademark of Mojang Studios.</p>
     </div>
 </footer>
 <script src="site.js"></script>

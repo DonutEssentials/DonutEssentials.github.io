@@ -135,13 +135,15 @@ function setupReveal() {
 }
 
 /* ---------- logo floats toward the mouse ---------- */
+let floatOn = false;
 function setupFloat() {
-    const art = document.querySelector(".hero-art");
-    if (!art || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+    if (floatOn || matchMedia("(prefers-reduced-motion: reduce)").matches || !matchMedia("(pointer: fine)").matches) return;
+    floatOn = true;
     let tx = 0, ty = 0, x = 0, y = 0, running = false;
     const step = () => {
+        const art = document.querySelector(".hero-art");   // looked up each frame, so it survives page swaps
         x += (tx - x) * 0.07; y += (ty - y) * 0.07;           // eased, so it drifts instead of snapping
-        art.style.transform = `translate3d(${(x * 9).toFixed(1)}px, ${(y * 7).toFixed(1)}px, 0) rotate(${(x * 1.5).toFixed(2)}deg)`;
+        if (art) art.style.transform = `translate3d(${(x * 9).toFixed(1)}px, ${(y * 7).toFixed(1)}px, 0) rotate(${(x * 1.5).toFixed(2)}deg)`;
         if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) requestAnimationFrame(step); else running = false;
     };
     const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
@@ -233,10 +235,52 @@ function setupMusic() {
     addEventListener("keydown", first, true);
 }
 
-renderMacros();
-renderRelease();
-setupFloat();
-setupDiscord();
+/* ---------- page swaps: links load the next page in place, so the music never restarts ---------- */
+function initPage() {
+    renderMacros(); renderRelease(); setupFloat(); setupDiscord(); setupReveal();
+}
+function setupNav() {
+    const cache = {};
+    const sameSite = (a) => a.origin === location.origin && /(^\/$|\.html$|\/$)/.test(a.pathname);
+    async function swap(url, push) {
+        try {
+            let html = cache[url.pathname];
+            if (!html) {
+                const r = await fetch(url.pathname, { credentials: "same-origin" });
+                if (!r.ok) throw new Error(r.status);
+                html = cache[url.pathname] = await r.text();
+            }
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const nextMain = doc.querySelector("main"), main = document.querySelector("main");
+            if (!nextMain || !main) throw new Error("no main");
+            const apply = () => {
+                main.innerHTML = nextMain.innerHTML;
+                document.title = doc.title;
+                document.querySelectorAll(".top nav a").forEach((a) => {
+                    const here = new URL(a.href, location.href).pathname.replace(/\/$/, "/index.html") === url.pathname.replace(/\/$/, "/index.html");
+                    if (here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+                });
+                if (push) history.pushState({}, "", url.pathname + url.hash);
+                initPage();
+                const t = url.hash && document.querySelector(url.hash);
+                if (t) t.scrollIntoView(); else scrollTo(0, 0);
+            };
+            if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(apply); else apply();
+        } catch (err) { location.href = url.href; }   // anything odd: fall back to a normal page load
+    }
+    document.addEventListener("click", (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest("a[href]");
+        if (!a || a.target || a.hasAttribute("download") || !sameSite(a)) return;
+        const url = new URL(a.href);
+        if (url.pathname === location.pathname && url.hash) return;   // in-page anchor: let the browser scroll
+        e.preventDefault();
+        swap(url, true);
+    });
+    addEventListener("popstate", () => swap(new URL(location.href), false));
+}
+
+initPage();
 setupFeedback();
-setupReveal();
+setupNav();
 setupMusic();

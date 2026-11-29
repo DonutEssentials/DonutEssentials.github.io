@@ -296,3 +296,19 @@ footer p { max-width: 36em; }
     .tools li { grid-template-columns: 1fr; }
     .band { padding: 24px 22px; }
 }
+
+/* ================= macros ================= */
+.empty-state { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 44px 24px; }
+.empty-state img {
+    width: 128px; height: 128px; padding: 16px; image-rendering: pixelated;
+    background: var(--navy-2); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink);
+}
+.empty-state h3 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1.1; }
+.empty-state p { color: var(--muted-ink); max-width: 28em; }
+.macro-list { list-style: none; }
+.macro-item { display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: center; padding: 22px 24px; }
+.macro-item + .macro-item { border-top: 2px dashed #9db3e6; }
+.macro-item h3 { font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1.15; }
+.macro-item p { color: var(--muted-ink); font-size: 15px; }
+.macro-item .price { font-weight: 800; }
+@media (max-width: 520px) { .macro-item { grid-template-columns: 1fr; } }

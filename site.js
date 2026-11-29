@@ -3,12 +3,14 @@ const GITHUB_REPO = "DonutEssentials/DonutEssentials"; // "owner/repository" tha
 const DISCORD_URL = "";                                // paste your invite link, or leave empty to hide the button
 const BUY_URL     = "";                                // optional checkout link. Leave empty to send buyers to your Discord (DISCORD_URL)
 const PRICE_TEXT  = "";                                // e.g. "5M in-game or 10 USDT". Empty = "Pricing to be announced"
-/* Shown while there is no GitHub release yet (or GitHub can't be reached).
-   Items with pending: true show a "Pending" button. To link a file by hand instead, remove pending and add  file: "downloads/name.zip"  */
+/* Macros shown on the Home and Macros pages. Leave the list empty and the page says "No macros yet".
+   Add one like:  { name: "Sigma Macro", description: "What it does.", price: "5M in-game or 10 USDT", status: "available" }
+   status: "available" or "soon" */
+const MACROS = [];
+
+/* Shown on the Downloads page while there is no GitHub release yet (or GitHub can't be reached). */
 const FALLBACK_DOWNLOADS = [
-    { name: "DonutEssentials app for Windows", description: "The all-in-one app. Add your accounts and run the tools.", pending: true },
-    { name: "Skeleton Farm Macro",             description: "Automated skeleton farm macro.",                          pending: true },
-    { name: "Base Hunter Bot",                 description: "Base hunting bot script.",                                pending: true }
+    { name: "DonutEssentials app for Windows", description: "The all-in-one app. Add your accounts and run the macros you own.", pending: true }
 ];
 /* ======================================================== */
 
@@ -39,6 +41,24 @@ function row(title, desc, size, href) {
         <div><h3>${esc(title)}</h3><p>${esc(desc)}${size ? " " + esc(size) : ""}</p></div>
         ${action}
     </li>`;
+}
+
+/* ---------- macros (home + macros page) ---------- */
+function renderMacros() {
+    document.querySelectorAll("[data-macros]").forEach((box) => {
+        if (!MACROS.length) {
+            box.innerHTML = `<div class="empty-state">
+                <img src="skull.svg" alt="" width="112" height="112">
+                <h3>No macros yet</h3>
+                <p>New macros show up here as soon as they&rsquo;re ready.</p>
+            </div>`;
+            return;
+        }
+        box.innerHTML = `<ul class="macro-list">` + MACROS.map((m) => `<li class="macro-item">
+            <div><h3>${esc(m.name)}</h3><p>${esc(m.description || "")}${m.price ? ` <span class="price">${esc(m.price)}</span>` : ""}</p></div>
+            ${m.status === "soon" ? `<span class="btn btn-small btn-pending" role="img" aria-label="Coming soon">Soon</span>` : `<a class="btn btn-gold btn-small" href="access.html">Get access</a>`}
+        </li>`).join("") + `</ul>`;
+    });
 }
 
 /* ---------- downloads page ---------- */
@@ -94,3 +114,4 @@ function setupAccess() {
 document.querySelectorAll(".discord").forEach((d) => { if (DISCORD_URL) { d.href = DISCORD_URL; d.hidden = false; } });
 if ($("dlList")) loadRelease();
 setupAccess();
+renderMacros();

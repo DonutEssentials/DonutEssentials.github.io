@@ -556,3 +556,60 @@ html.js .reveal { transform: none; transition: opacity .5s ease; }
 h1 .line2 { display: block; }
 .steps h3, .offers h3, .tools h3, .mc-top h3, .rel-top h3, .support h3, .safety h3, .empty-state h3, .dl-item h3, .macro-item h3, .mc-price { font-weight: 800; letter-spacing: -.01em; }
 .price .amount { font-size: 18px; margin: 10px 0 16px; }
+
+/* ================= v5: fluid motion + music button ================= */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; animation-timing-function: var(--ease); }
+
+/* one orchestrated entrance on load: header, then hero text, then logo */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes pop  { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.top { animation: drop .6s var(--ease) both; }
+.hero h1, .page-head h1 { animation: rise .8s var(--ease) .08s both; }
+.hero p.lead, .page-head .lead { animation: rise .8s var(--ease) .18s both; }
+.hero .cta-row { animation: rise .8s var(--ease) .28s both; }
+.hero-art > img { animation: pop 1s var(--ease) .2s both; }
+.hero-art::before { animation: pop 1.4s var(--ease) .1s both; }
+.notice, .release { animation: rise .8s var(--ease) .3s both; }
+
+/* scroll reveal: soft rise, children stagger */
+html.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+html.js .reveal.in { opacity: 1; transform: none; }
+html.js .reveal.in .card, html.js .reveal.in .offers > div, html.js .reveal.in details { animation: rise .8s var(--ease) both; }
+.reveal.in .card:nth-child(2), .reveal.in .offers > div:nth-child(2) { animation-delay: .08s; }
+.reveal.in .card:nth-child(3), .reveal.in .offers > div:nth-child(3) { animation-delay: .16s; }
+.macro-card { animation: rise .8s var(--ease) .35s both; }
+
+/* hover + press feel */
+.btn { transition: background .25s var(--ease), border-color .25s var(--ease), transform .25s var(--ease), box-shadow .25s var(--ease); }
+.btn:hover:not(.btn-pending) { transform: translateY(-2px); box-shadow: 0 8px 22px -8px rgba(31,111,229,.55); }
+.btn-gold:hover { box-shadow: 0 8px 22px -8px rgba(255,194,26,.6); }
+.btn:active { transform: translateY(0) scale(.98); }
+.card, .macro-card, details { transition: border-color .3s var(--ease), transform .3s var(--ease), background .3s var(--ease); }
+.macro-card:hover { transform: translateY(-3px); border-color: #3a4d8f; }
+.top nav a { transition: background .25s var(--ease), color .25s var(--ease); }
+details > p { animation: rise .45s var(--ease) both; }
+summary::after { transition: transform .3s var(--ease); }
+details[open] summary::after { content: "+"; transform: rotate(45deg); }
+
+/* music button: small, light, bottom-right corner */
+.music-btn {
+    position: fixed; right: 16px; bottom: 16px; z-index: 40;
+    width: 38px; height: 38px; display: grid; place-items: center; padding: 0;
+    color: #fff; background: rgba(17,25,54,.55); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%; cursor: pointer; opacity: .4; backdrop-filter: blur(6px);
+    transition: opacity .3s var(--ease), transform .3s var(--ease), background .3s var(--ease);
+}
+.music-btn:hover, .music-btn:focus-visible { opacity: 1; transform: scale(1.08); }
+.music-btn.is-muted { opacity: .3; }
+.music-btn[hidden] { display: none; }
+.music-holder { position: fixed; left: -300px; bottom: 0; width: 200px; height: 200px; overflow: hidden; pointer-events: none; opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .top, .hero h1, .page-head h1, .hero p.lead, .page-head .lead, .hero .cta-row, .hero-art > img, .hero-art::before,
+    .notice, .release, .macro-card, details > p, html.js .reveal.in .card, html.js .reveal.in .offers > div, html.js .reveal.in details { animation: none; }
+    html.js .reveal { opacity: 1; transform: none; transition: none; }
+    .btn, .macro-card:hover { transform: none; }
+}

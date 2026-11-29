@@ -141,7 +141,7 @@ function setupFloat() {
     let tx = 0, ty = 0, x = 0, y = 0, running = false;
     const step = () => {
         x += (tx - x) * 0.07; y += (ty - y) * 0.07;           // eased, so it drifts instead of snapping
-        art.style.transform = `translate3d(${(x * 26).toFixed(1)}px, ${(y * 20).toFixed(1)}px, 0) rotate(${(x * 5).toFixed(2)}deg)`;
+        art.style.transform = `translate3d(${(x * 9).toFixed(1)}px, ${(y * 7).toFixed(1)}px, 0) rotate(${(x * 1.5).toFixed(2)}deg)`;
         if (Math.abs(tx - x) > 0.002 || Math.abs(ty - y) > 0.002) requestAnimationFrame(step); else running = false;
     };
     const go = () => { if (!running) { running = true; requestAnimationFrame(step); } };
@@ -153,9 +153,90 @@ function setupFloat() {
     document.addEventListener("mouseleave", () => { tx = 0; ty = 0; go(); });
 }
 
+/* ---------- background music (YouTube, audio only) ----------
+   Browsers block sound until the visitor interacts, so it starts on their first click or key press.
+   The mute choice and playback position are remembered between pages. */
+const MUSIC_ID = "624MNs8Bqy8";
+function setupMusic() {
+    const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "music-btn";
+    const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+    const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+    let muted = store.get("de_muted") === "1";
+    let player = null, ready = false, started = false, failed = false;
+
+    function paint() {
+        btn.innerHTML = muted ? ICON_OFF : ICON_ON;
+        btn.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+        btn.title = muted ? "Unmute music" : "Mute music";
+        btn.classList.toggle("is-muted", muted);
+    }
+    paint();
+    document.body.appendChild(btn);
+
+    const holder = document.createElement("div");
+    holder.className = "music-holder"; holder.setAttribute("aria-hidden", "true");
+    holder.innerHTML = '<div id="music-player"></div>';
+    document.body.appendChild(holder);
+
+    function apply() {
+        if (!ready || !player) return;
+        try {
+            if (muted) player.pauseVideo(); else { player.setVolume(35); player.playVideo(); }
+        } catch (e) {}
+    }
+    function load() {
+        if (started) return;
+        started = true;
+        window.onYouTubeIframeAPIReady = () => {
+            const t = parseFloat(store.get("de_music_t") || "0") || 0;
+            player = new YT.Player("music-player", {
+                width: "200", height: "200", videoId: MUSIC_ID,
+                playerVars: { controls: 0, loop: 1, playlist: MUSIC_ID, playsinline: 1, rel: 0, start: Math.floor(t) },
+                events: {
+                    onReady() { ready = true; apply(); },
+                    onError() { failed = true; btn.hidden = true; },
+                    onStateChange(e) {
+                        if (e.data === 1) {
+                            clearInterval(setupMusic.timer);
+                            setupMusic.timer = setInterval(() => {
+                                try { store.set("de_music_t", String(Math.floor(player.getCurrentTime()))); } catch (er) {}
+                            }, 1000);
+                        }
+                    }
+                }
+            });
+        };
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        s.onerror = () => { failed = true; btn.hidden = true; };
+        document.head.appendChild(s);
+    }
+
+    btn.addEventListener("click", () => {
+        if (!started && !muted) { load(); return; }   // first press just starts the music
+        muted = !muted; store.set("de_muted", muted ? "1" : "0"); paint();
+        if (!started) { if (!muted) load(); } else apply();
+    });
+    // first click, tap or key press anywhere starts the music (unless it was muted before)
+    const first = (e) => {
+        if (btn.contains(e.target)) return;
+        removeEventListener("pointerdown", first, true);
+        removeEventListener("keydown", first, true);
+        if (!muted) load();
+    };
+    addEventListener("pointerdown", first, true);
+    addEventListener("keydown", first, true);
+}
+
 renderMacros();
 renderRelease();
 setupFloat();
 setupDiscord();
 setupFeedback();
 setupReveal();
+setupMusic();
